@@ -955,6 +955,66 @@ describe('ServicetradeClient - setCustomHeader tests', function() {
     });
 });
 
+describe('ServicetradeClient - appKey option', function() {
+    const userAgent = 'Test UserAgent';
+    const appKey = 'test-app-key-guid';
+    const noAppKey = (val: string | undefined) => val === undefined;
+
+    it('does not send X-ST-App-Key on auth request when appKey is not provided', async function() {
+        const scope = nock('https://test.host.com')
+            .post('/api/oauth2/token')
+            .matchHeader('X-ST-App-Key', noAppKey)
+            .matchHeader('User-Agent', userAgent)
+            .reply(200, { access_token: 'test-token' });
+
+        const ST = new ServicetradeClient({ ...clientCredentialsOptions, userAgent });
+        await ST.login();
+        scope.done();
+    });
+
+    it('does not send X-ST-App-Key on API request when appKey is not provided', async function() {
+        const scope = nock('https://test.host.com')
+            .post('/api/oauth2/token')
+            .reply(200, { access_token: 'test-token' })
+
+            .get('/api/job/100')
+            .matchHeader('X-ST-App-Key', noAppKey)
+            .matchHeader('User-Agent', userAgent)
+            .reply(200, { data: { id: 100 } });
+
+        const ST = new ServicetradeClient({ ...clientCredentialsOptions, userAgent });
+        await ST.get('/job/100');
+        scope.done();
+    });
+
+    it('does not send X-ST-App-Key on auth request when appKey is provided', async function() {
+        const scope = nock('https://test.host.com')
+            .post('/api/oauth2/token')
+            .matchHeader('X-ST-App-Key', noAppKey)
+            .matchHeader('User-Agent', userAgent)
+            .reply(200, { access_token: 'test-token' });
+
+        const ST = new ServicetradeClient({ ...clientCredentialsOptions, userAgent, appKey });
+        await ST.login();
+        scope.done();
+    });
+
+    it('sends X-ST-App-Key on API request when appKey is provided', async function() {
+        const scope = nock('https://test.host.com')
+            .post('/api/oauth2/token')
+            .reply(200, { access_token: 'test-token' })
+
+            .get('/api/job/100')
+            .matchHeader('X-ST-App-Key', appKey)
+            .matchHeader('User-Agent', userAgent)
+            .reply(200, { data: { id: 100 } });
+
+        const ST = new ServicetradeClient({ ...clientCredentialsOptions, userAgent, appKey });
+        await ST.get('/job/100');
+        scope.done();
+    });
+});
+
 describe('ServicetradeClient - Lazy authentication', function() {
     it('Does not have a token before the first API call', function() {
         const ST = new ServicetradeClient(clientCredentialsOptions);

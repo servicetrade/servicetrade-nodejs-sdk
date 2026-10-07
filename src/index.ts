@@ -16,11 +16,12 @@ export interface ServicetradeClientOptions {
     userAgent?: string; /** Custom User-Agent header */
     onSetAuth?: (auth: BearerToken) => void; /** Callback when authentication is set */
     onUnsetAuth?: () => void; /** Callback when authentication is unset */
-    autoRefreshAuth?: boolean; /** should authentication automatically refresh. Default to true*/
+    autoRefreshAuth?: boolean; /** should authentication automatically refresh. Default to true */
     clientId?: string;
     clientSecret?: string;
     refreshToken?: string;
     token?: BearerToken;
+    appKey?: string; /** Optional ServiceTrade application key sent as the X-ST-App-Key header on every API request */
 }
 
 interface Credentials {
@@ -111,17 +112,23 @@ export default class ServicetradeClient {
         // Base must end with '/' when it has a path
         this.sanitizedBaseUrl = _sanitizeUrl(this.baseUrl, this.apiPrefix);
 
+        const baseHeaders = { 'User-Agent': this.userAgent };
+
         const axiosConfig = {
             baseURL: this.sanitizedBaseUrl,
             maxBodyLength: 110 * 1024 * 1024, // ~110MB, slightly above server's 101MB post_max_size
             maxContentLength: 110 * 1024 * 1024,
-            headers: { 'User-Agent': this.userAgent },
+            headers: baseHeaders,
         };
 
-        this.request = axios.create(axiosConfig);
+        this.request = axios.create({
+            ...axiosConfig,
+            headers: options.appKey ? { ...baseHeaders, 'X-ST-App-Key': options.appKey } : baseHeaders,
+        });
 
         // This is a separate request object for authentication requests.
         // This instances does not have interceptors applied to it which are problematic.
+        // X-ST-App-Key is intentionally not sent on oauth2 requests.
         this.authRequest = axios.create(axiosConfig);
 
         this.request.interceptors.response.use(this.unpackResponse.bind(this) as any);

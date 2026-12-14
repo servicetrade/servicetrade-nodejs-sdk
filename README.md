@@ -263,11 +263,12 @@ const client = new ServicetradeClient({
 
 ### Connection
 
-| Option      | Type     | Default                        | Description                                                   |
-| :---------- | :------- | :----------------------------- | :------------------------------------------------------------ |
-| `baseUrl`   | `string` | `https://api.servicetrade.com` | Base URL of the API server. Do not include the `/api` prefix. |
-| `apiPrefix` | `string` | `/api`                         | Path prefix appended to `baseUrl` for all requests.           |
-| `userAgent` | `string` | `ServiceTrade Node.js SDK`     | Value of the `User-Agent` header.                             |
+| Option      | Type      | Default                        | Description                                                   |
+| :---------- | :-------- | :----------------------------- | :------------------------------------------------------------ |
+| `baseUrl`   | `string`  | `https://api.servicetrade.com` | Base URL of the API server. Do not include the `/api` prefix. |
+| `apiPrefix` | `string`  | `/api`                         | Path prefix appended to `baseUrl` for all requests.           |
+| `userAgent` | `string`  | `ServiceTrade Node.js SDK`     | Value of the `User-Agent` header.                             |
+| `appKey`    | `string?` | `undefined`                    | Optional ServiceTrade application key. When provided, sent as the `X-ST-App-Key` header on every request. |
 
 ### Behavior
 
@@ -279,8 +280,8 @@ const client = new ServicetradeClient({
 
 | Option        | Type                          | Default | Description                                                       |
 | :------------ | :---------------------------- | :------ | :---------------------------------------------------------------- |
-| `onSetAuth`   | `(token: string) => void`    | no-op   | Called with the bearer token string whenever a token is obtained.  |
-| `onUnsetAuth` | `() => void`                 | no-op   | Called with no arguments when auth is cleared (on `logout()`).    |
+| `onSetAuth`   | `(token: string) => void`     | no-op   | Called with the bearer token string whenever a token is obtained. |
+| `onUnsetAuth` | `() => void`                  | no-op   | Called with no arguments when auth is cleared (on `logout()`).    |
 
 ## Token Refresh
 

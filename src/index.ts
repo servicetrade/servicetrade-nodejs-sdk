@@ -16,11 +16,12 @@ export interface ServicetradeClientOptions {
     userAgent?: string; /** Custom User-Agent header */
     onSetAuth?: (auth: BearerToken) => void; /** Callback when authentication is set */
     onUnsetAuth?: () => void; /** Callback when authentication is unset */
-    autoRefreshAuth?: boolean; /** should authentication automatically refresh. Default to true*/
+    autoRefreshAuth?: boolean; /** should authentication automatically refresh. Default to true */
     clientId?: string;
     clientSecret?: string;
     refreshToken?: string;
     token?: BearerToken;
+    appKey?: string; /** Optional ServiceTrade application key sent as the X-ST-App-Key header on every request */
 }
 
 interface Credentials {
@@ -115,7 +116,9 @@ export default class ServicetradeClient {
             baseURL: this.sanitizedBaseUrl,
             maxBodyLength: 110 * 1024 * 1024, // ~110MB, slightly above server's 101MB post_max_size
             maxContentLength: 110 * 1024 * 1024,
-            headers: { 'User-Agent': this.userAgent },
+            headers: options.appKey
+                ? { 'User-Agent': this.userAgent, 'X-ST-App-Key': options.appKey }
+                : { 'User-Agent': this.userAgent },
         };
 
         this.request = axios.create(axiosConfig);

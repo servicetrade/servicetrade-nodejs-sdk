@@ -987,6 +987,20 @@ describe('ServicetradeClient - appKey option', function() {
         scope.done();
     });
 
+    it('does not send X-ST-App-Key on API request when appKey is an empty string', async function() {
+        const scope = nock('https://test.host.com')
+            .post('/api/oauth2/token')
+            .reply(200, { access_token: 'test-token' })
+
+            .get('/api/job/100')
+            .matchHeader('X-ST-App-Key', noAppKey)
+            .reply(200, { data: { id: 100 } });
+
+        const ST = new ServicetradeClient({ ...clientCredentialsOptions, userAgent, appKey: '' });
+        await ST.get('/job/100');
+        scope.done();
+    });
+
     it('does not send X-ST-App-Key on auth request when appKey is provided', async function() {
         const scope = nock('https://test.host.com')
             .post('/api/oauth2/token')

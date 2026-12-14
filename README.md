@@ -268,7 +268,7 @@ const client = new ServicetradeClient({
 | `baseUrl`   | `string`  | `https://api.servicetrade.com` | Base URL of the API server. Do not include the `/api` prefix. |
 | `apiPrefix` | `string`  | `/api`                         | Path prefix appended to `baseUrl` for all requests.           |
 | `userAgent` | `string`  | `ServiceTrade Node.js SDK`     | Value of the `User-Agent` header.                             |
-| `appKey`    | `string?` | `undefined`                    | Optional ServiceTrade application key. When provided, sent as the `X-ST-App-Key` header on every API request. |
+| `appKey`    | `string?` | `undefined`                    | Optional ServiceTrade application key. When provided, sent as the `X-ST-App-Key` header on every API request (not on OAuth2 token/revoke requests). |
 
 ### Behavior
 

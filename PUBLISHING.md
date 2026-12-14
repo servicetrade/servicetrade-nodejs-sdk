@@ -10,4 +10,4 @@ npm version patch   # or minor, or major
 git push && git push --tags
 ```
 
-The publish workflow requires an `NPM_TOKEN` secret configured in the repository settings.
+The publish workflow authenticates with npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), so no npm token or repository secret is needed. The `@servicetrade/sdk` package on npm must list this repository and the `npm-publish.yml` workflow as a trusted publisher.

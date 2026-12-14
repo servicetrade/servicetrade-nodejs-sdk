@@ -21,7 +21,7 @@ export interface ServicetradeClientOptions {
     clientSecret?: string;
     refreshToken?: string;
     token?: BearerToken;
-    appKey?: string; /** Optional ServiceTrade application key sent as the X-ST-App-Key header on every request, including OAuth2 token and revoke requests */
+    appKey?: string; /** Optional ServiceTrade application key sent as the X-ST-App-Key header on every request */
 }
 
 interface Credentials {

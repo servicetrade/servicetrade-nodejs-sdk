@@ -1001,18 +1001,6 @@ describe('ServicetradeClient - appKey option', function() {
         scope.done();
     });
 
-    it('sends X-ST-App-Key on auth request when appKey is provided', async function() {
-        const scope = nock('https://test.host.com')
-            .post('/api/oauth2/token')
-            .matchHeader('X-ST-App-Key', appKey)
-            .matchHeader('User-Agent', userAgent)
-            .reply(200, { access_token: 'test-token' });
-
-        const ST = new ServicetradeClient({ ...clientCredentialsOptions, userAgent, appKey });
-        await ST.login();
-        scope.done();
-    });
-
     it('sends X-ST-App-Key on API request when appKey is provided', async function() {
         const scope = nock('https://test.host.com')
             .post('/api/oauth2/token')

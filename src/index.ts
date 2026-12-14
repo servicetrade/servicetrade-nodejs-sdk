@@ -21,7 +21,7 @@ export interface ServicetradeClientOptions {
     clientSecret?: string;
     refreshToken?: string;
     token?: BearerToken;
-    appKey?: string; /** Optional ServiceTrade application key sent as the X-ST-App-Key header on every API request (not on OAuth2 token/revoke requests) */
+    appKey?: string; /** Optional ServiceTrade application key sent as the X-ST-App-Key header on every request, including OAuth2 token and revoke requests */
 }
 
 interface Credentials {
@@ -116,17 +116,15 @@ export default class ServicetradeClient {
             baseURL: this.sanitizedBaseUrl,
             maxBodyLength: 110 * 1024 * 1024, // ~110MB, slightly above server's 101MB post_max_size
             maxContentLength: 110 * 1024 * 1024,
-            headers: { 'User-Agent': this.userAgent },
+            headers: options.appKey
+                ? { 'User-Agent': this.userAgent, 'X-ST-App-Key': options.appKey }
+                : { 'User-Agent': this.userAgent },
         };
 
         this.request = axios.create(axiosConfig);
-        if (options.appKey) {
-            this.request.defaults.headers['X-ST-App-Key'] = options.appKey;
-        }
 
         // This is a separate request object for authentication requests.
         // This instances does not have interceptors applied to it which are problematic.
-        // X-ST-App-Key is intentionally not sent on oauth2 requests.
         this.authRequest = axios.create(axiosConfig);
 
         this.request.interceptors.response.use(this.unpackResponse.bind(this) as any);
